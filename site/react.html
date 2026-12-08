@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>React — Peekbox</title>
+	<meta name="description" content="Use the Peekbox lightbox and slider in React components.">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+	<script type="module" src="./assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+	<div class="wrap">
+		<a class="brand" href="./" aria-label="Peekbox home">
+			<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="#191c35"/><circle cx="16" cy="16" r="7.5" fill="#f6f7fb"/><circle cx="18.5" cy="14" r="3.2" fill="#4f46e5"/></svg>
+			peekbox
+		</a>
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav class="site-nav" id="site-nav" aria-label="Main">
+			<a href="./">Home</a>
+			<a href="lightbox.html">Lightbox</a>
+			<a href="slider.html">Slider</a>
+			<a href="docs.html" aria-current="page">Docs</a>
+			<a class="gh" href="https://github.com/bPlugins/peekbox">GitHub</a>
+		</nav>
+	</div>
+</header>
+
+<main id="main" class="wrap">
+	<div class="page-head">
+		<h1>React</h1>
+		<p>Peekbox works with React without a wrapper package: bind or create it after the component mounts, and undo that when it unmounts.</p>
+	</div>
+
+	<div class="layout">
+		<nav class="toc" aria-label="On this page">
+			<h2>React</h2>
+			<ol>
+				<li><a href="#install">Install</a></li>
+				<li><a href="#gallery">A gallery</a></li>
+				<li><a href="#open">Open from a button</a></li>
+				<li><a href="#slider">A slider</a></li>
+				<li><a href="#tips">Tips</a></li>
+			</ol>
+			<h2>See also</h2>
+			<ol>
+				<li><a href="vue.html">Vue</a></li>
+				<li><a href="docs.html">Full reference</a></li>
+			</ol>
+		</nav>
+
+		<article class="prose">
+			<h2 id="install">Install</h2>
+<pre><code>npm install github:bPlugins/peekbox</code></pre>
+			<p>Import the styles once, for example in your app's entry file:</p>
+<pre><code>import 'peekbox/style.css';</code></pre>
+
+			<h2 id="gallery">A gallery</h2>
+			<p><code>Peekbox.bind()</code> listens for clicks on the page, so links React renders later work too. Bind inside a container so the binding goes away with the component.</p>
+<pre><code>import { useEffect, useRef } from 'react';
+import Peekbox from 'peekbox';
+
+export function Gallery({ photos }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    // bind() returns a function that removes the binding.
+    return Peekbox.bind(ref.current, '[data-peekbox]', { transition: 'fade' });
+  }, []);
+
+  return (
+    &lt;div ref={ref} className="gallery"&gt;
+      {photos.map((photo) =&gt; (
+        &lt;a key={photo.id} href={photo.large} data-peekbox="photos" data-caption={photo.caption}&gt;
+          &lt;img src={photo.small} alt={photo.alt} /&gt;
+        &lt;/a&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+			<h2 id="open">Open from a button</h2>
+			<p>Items passed from code are trusted, so build them from your own data. Close the viewer if the component unmounts while it is open.</p>
+<pre><code>import { useEffect, useRef } from 'react';
+import Peekbox from 'peekbox';
+
+export function ViewButton({ photos }) {
+  const viewer = useRef(null);
+
+  useEffect(() =&gt; () =&gt; viewer.current?.destroy(), []);
+
+  const open = () =&gt; {
+    viewer.current = Peekbox.open(
+      photos.map((p) =&gt; ({ src: p.large, thumb: p.small, caption: p.caption })),
+      { on: { change: (v, item) =&gt; console.log('showing', item.index) } },
+    );
+  };
+
+  return &lt;button onClick={open}&gt;View photos&lt;/button&gt;;
+}</code></pre>
+
+			<h2 id="slider">A slider</h2>
+			<p>Render the rail yourself so the slider never moves React's nodes. Create it after mount and destroy it on unmount; if the slides change, call <code>update()</code>.</p>
+<pre><code>import { useEffect, useRef } from 'react';
+import { Slider } from 'peekbox';
+
+export function PhotoSlider({ photos }) {
+  const root = useRef(null);
+  const slider = useRef(null);
+
+  useEffect(() =&gt; {
+    slider.current = new Slider(root.current, { thumbnails: 'strip' });
+    return () =&gt; slider.current.destroy();
+  }, []);
+
+  useEffect(() =&gt; slider.current?.update(), [photos]);
+
+  return (
+    &lt;div ref={root} className="peekbox-slider"&gt;
+      &lt;div className="peekbox-slider__rail"&gt;
+        {photos.map((p) =&gt; (
+          &lt;div key={p.id} className="peekbox-slider__slide" data-thumb={p.small}&gt;
+            &lt;img src={p.large} alt={p.alt} /&gt;
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+			<h2 id="tips">Tips</h2>
+			<ul>
+				<li>In React's strict mode effects run twice in development; returning the cleanup as above keeps that harmless.</li>
+				<li>With server rendering, Peekbox does nothing until it runs in the browser, so it is safe to import on the server.</li>
+				<li>To change options for every viewer, set them once on <code>Peekbox.defaults</code> at start-up.</li>
+			</ul>
+		</article>
+	</div>
+</main>
+
+<footer class="site-footer">
+	<div class="wrap">
+		<span>Peekbox by <a href="https://bplugins.com">bPlugins</a>. MIT licensed.</span>
+		<span>Photos from <a href="https://picsum.photos">Lorem Picsum</a> (Unsplash).</span>
+	</div>
+</footer>
+</body>
+</html>

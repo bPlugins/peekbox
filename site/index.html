@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Peekbox — a lightbox and slider for the web</title>
+	<meta name="description" content="Peekbox is a dependency-free JavaScript lightbox and slider. Images, video, YouTube, Vimeo, PDFs, iframes and HTML in one accessible viewer.">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+	<script type="module" src="./assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+	<div class="wrap">
+		<a class="brand" href="./" aria-label="Peekbox home">
+			<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="#191c35"/><circle cx="16" cy="16" r="7.5" fill="#f6f7fb"/><circle cx="18.5" cy="14" r="3.2" fill="#4f46e5"/></svg>
+			peekbox
+		</a>
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav class="site-nav" id="site-nav" aria-label="Main">
+			<a href="./" aria-current="page">Home</a>
+			<a href="lightbox.html">Lightbox</a>
+			<a href="slider.html">Slider</a>
+			<a href="docs.html">Docs</a>
+			<a class="gh" href="https://github.com/bPlugins/peekbox">GitHub</a>
+		</nav>
+	</div>
+</header>
+
+<main id="main">
+	<section class="hero" data-demo data-no-code>
+		<div class="wrap">
+			<div>
+				<h1>Look closer.</h1>
+				<p class="lede">A lightbox and slider with no dependencies. Images, video, YouTube, Vimeo, PDFs, web pages and HTML open in one accessible viewer built on the browser's own dialog.</p>
+				<div class="actions">
+					<a class="btn" href="lightbox.html">Browse the demos</a>
+					<a class="btn is-quiet" href="docs.html">Read the docs</a>
+				</div>
+				<div class="install">
+					<span class="prompt" aria-hidden="true">$</span>
+					<code>npm install github:bPlugins/peekbox</code>
+					<button class="copy-btn" type="button" data-copy="npm install github:bPlugins/peekbox">Copy</button>
+				</div>
+			</div>
+
+			<div>
+				<div class="stage sheet-stage" style="padding:0;border:0;background:none">
+					<div class="sheet">
+						<a href="https://picsum.photos/id/29/1800/1200" data-peekbox="pb-hero" data-caption="Click the photo, scroll or pinch to zoom"><img src="https://picsum.photos/id/29/720/560" alt="Mountain range under a pale sky" fetchpriority="high"></a>
+						<a href="https://picsum.photos/id/10/1800/1200" data-peekbox="pb-hero" data-caption="Swipe, use the arrow keys or the thumbnails below"><img src="https://picsum.photos/id/10/720/480" alt="Forest by a lake"></a>
+						<a href="https://picsum.photos/id/16/1800/1200" data-peekbox="pb-hero" data-caption="Drag a zoomed photo to look around"><img src="https://picsum.photos/id/16/480/480" alt="Coastline seen from above"></a>
+						<a href="https://picsum.photos/id/28/1100/1650" data-peekbox="pb-hero" data-caption="Portrait photos fit the screen"><img src="https://picsum.photos/id/28/240/480" alt="Trees in fog"></a>
+						<a href="https://picsum.photos/id/15/1800/1200" data-peekbox="pb-hero" data-caption="The play button starts a slideshow"><img src="https://picsum.photos/id/15/480/360" alt="Waterfall over rocks"></a>
+						<a href="https://picsum.photos/id/42/1800/1200" data-peekbox="pb-hero" data-caption="Swipe down to close on touch screens"><img src="https://picsum.photos/id/42/240/360" alt="Coffee cup on a table"></a>
+						<a href="https://picsum.photos/id/37/1800/1200" data-peekbox="pb-hero" data-caption="Press Escape to close"><img src="https://picsum.photos/id/37/720/240" alt="Desk with a laptop"></a>
+					</div>
+				</div>
+				<p class="sheet-note">Click any photo. This page is the demo.</p>
+			</div>
+		</div>
+		<script type="text/plain">
+			Peekbox.bind('[data-peekbox="pb-hero"]');
+		</script>
+	</section>
+
+	<section class="band" data-demo data-no-code>
+		<div class="wrap">
+			<h2>One viewer for everything you link to</h2>
+			<p class="section-lede">The type is worked out from the link. Each of these opens the real thing.</p>
+			<div class="stage" style="padding:0;border:0;background:none">
+				<div class="types">
+					<a href="https://picsum.photos/id/17/1800/1200" data-peekbox="pb-types" data-caption="An image, zoomable">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+						<strong>Image</strong><span>Zoom, pan, rotate, flip</span>
+					</a>
+					<a href="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-peekbox="pb-types" data-poster="https://picsum.photos/id/106/1280/720" data-caption="An MP4 file in the browser's own player">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
+						<strong>Video file</strong><span>MP4, WebM, MOV</span>
+					</a>
+					<a href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" data-peekbox="pb-types" data-caption="YouTube, in privacy-enhanced mode">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5c.2-1.6 1.3-2.7 2.9-2.8C8 5.5 10 5.4 12 5.4s4 .1 5.6.3c1.6.1 2.7 1.2 2.9 2.8.2 1.2.2 2.3.2 3.5s0 2.3-.2 3.5c-.2 1.6-1.3 2.7-2.9 2.8-1.6.2-3.6.3-5.6.3s-4-.1-5.6-.3c-1.6-.1-2.7-1.2-2.9-2.8-.2-1.2-.2-2.3-.2-3.5s0-2.3.2-3.5z"/><path d="M10.2 9.4v5.2l4.4-2.6z"/></svg>
+						<strong>YouTube</strong><span>Watch, short and share links</span>
+					</a>
+					<a href="https://vimeo.com/76979871" data-peekbox="pb-types" data-caption="Vimeo, with Do Not Track">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 9v6l4.8-3z"/></svg>
+						<strong>Vimeo</strong><span>Including unlisted links</span>
+					</a>
+					<a href="media/sample.pdf" data-peekbox="pb-types" data-caption="A PDF in the browser's viewer">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+						<strong>PDF</strong><span>Any linked document</span>
+					</a>
+					<a href="#" data-src="https://maps.google.com/maps?q=Eiffel%20Tower%2C%20Paris&amp;output=embed" data-type="iframe" data-peekbox="pb-types" data-caption="An embedded map">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+						<strong>Map</strong><span>Google Maps embeds</span>
+					</a>
+					<a href="#" data-src="#home-inline" data-peekbox="pb-types">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg>
+						<strong>HTML</strong><span>Page elements or HTML</span>
+					</a>
+				</div>
+			</div>
+			<div id="home-inline" class="hidden-content">
+				<h3 style="margin-top:0;font-size:26px;letter-spacing:-0.02em">Your own markup</h3>
+				<p>This box is an element on the page. Peekbox moves it into the viewer and puts it back when you close it, so forms and event handlers keep working.</p>
+				<p><label>Try typing <input type="text" placeholder="Arrow keys stay in the field" style="font:inherit;padding:6px 10px;border:1px solid #dcdfea;border-radius:8px"></label></p>
+			</div>
+			<script type="text/plain">
+				Peekbox.bind('[data-peekbox="pb-types"]');
+			</script>
+		</div>
+	</section>
+
+	<section class="band">
+		<div class="wrap">
+			<h2>Two parts, use either</h2>
+			<p class="section-lede">The lightbox opens things on top of the page. The slider shows a row of slides in the page itself.</p>
+			<div class="trio">
+				<article data-demo data-no-code>
+					<div class="stage">
+						<div class="grid" style="grid-template-columns:repeat(2,1fr)">
+							<a href="https://picsum.photos/id/48/1600/1067" data-peekbox="pb-duo"><img src="https://picsum.photos/id/48/360/240" alt="City street at dusk"></a>
+							<a href="https://picsum.photos/id/57/1600/1067" data-peekbox="pb-duo"><img src="https://picsum.photos/id/57/360/240" alt="Old building facade"></a>
+							<a href="https://picsum.photos/id/58/1600/1067" data-peekbox="pb-duo"><img src="https://picsum.photos/id/58/360/240" alt="Lighthouse on a cliff"></a>
+							<a href="https://picsum.photos/id/65/1600/1067" data-peekbox="pb-duo"><img src="https://picsum.photos/id/65/360/240" alt="Portrait outdoors"></a>
+						</div>
+					</div>
+					<script type="text/plain">
+						Peekbox.bind('[data-peekbox="pb-duo"]', { transition: 'fade' });
+					</script>
+					<h3>Lightbox</h3>
+					<p>Galleries with thumbnails, a toolbar, zoom, slideshow, full screen and captions.</p>
+					<a class="stage-link" href="lightbox.html">Lightbox demos</a>
+				</article>
+
+				<article data-demo data-no-code>
+					<div class="stage">
+						<div class="demo-slider" id="home-slider" style="--peekbox-slider-per-view:1.3;--peekbox-slider-gap:12px">
+							<div><img src="https://picsum.photos/id/76/560/315" alt="Abstract light"></div>
+							<div><img src="https://picsum.photos/id/77/560/315" alt="Desert road"></div>
+							<div><img src="https://picsum.photos/id/82/560/315" alt="Snowy peaks"></div>
+							<div><img src="https://picsum.photos/id/84/560/315" alt="Harbor at sunrise"></div>
+						</div>
+					</div>
+					<script type="text/plain">
+						new Slider('#home-slider', { dots: true });
+					</script>
+					<h3>Slider</h3>
+					<p>Native scrolling with snap points, so touch, trackpads and the keyboard just work.</p>
+					<a class="stage-link" href="slider.html">Slider demos</a>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="band is-ink">
+		<div class="wrap">
+			<h2>Built for real pages</h2>
+			<p class="section-lede">What you get without writing extra code.</p>
+			<ul class="feature-list">
+				<li><strong>A real dialog</strong><span>Opens in the browser's own modal dialog, so the page behind is out of reach and focus returns to the link on close.</span></li>
+				<li><strong>Keyboard and screen readers</strong><span>Arrow keys, Home and End, Escape, +/- to zoom, and an announcement of where you are.</span></li>
+				<li><strong>Touch gestures</strong><span>Swipe between items, pinch to zoom, pull up or down to close.</span></li>
+				<li><strong>Safe with page markup</strong><span>HTML from data attributes is cleaned, and iframes from markup are limited to video and map embeds unless you allow more.</span></li>
+				<li><strong>Loads only what is shown</strong><span>Neighbouring items preload; videos and pages start only when you reach them.</span></li>
+				<li><strong>Right-to-left</strong><span>Follows the page direction: arrows, swipes and keys flip for Arabic and Hebrew.</span></li>
+				<li><strong>Styled with CSS variables</strong><span>Colours, sizes and spacing are <code style="background:#2b2f57;color:#c7d2fe">--peekbox-*</code> variables you can override.</span></li>
+				<li><strong>No dependencies</strong><span>About 16 kB of JavaScript and 3.5 kB of CSS, gzipped.</span></li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="band" id="install">
+		<div class="wrap">
+			<h2>Add it to a page</h2>
+			<p class="section-lede">Install from GitHub, or load the files from this site. Using React or Vue? Follow the <a href="react.html">React</a> or <a href="vue.html">Vue</a> guide.</p>
+			<div class="prose">
+<pre><code>npm install github:bPlugins/peekbox</code></pre>
+<pre><code>import Peekbox from 'peekbox';
+import 'peekbox/style.css';
+
+Peekbox.bind('[data-peekbox]');</code></pre>
+				<p>Without a build step:</p>
+<pre><code>&lt;link rel="stylesheet" href="https://bplugins.github.io/peekbox/dist/peekbox.css"&gt;
+&lt;script src="https://bplugins.github.io/peekbox/dist/peekbox.umd.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  Peekbox.bind('[data-peekbox]');
+&lt;/script&gt;</code></pre>
+				<p>Then mark up your links:</p>
+<pre><code>&lt;a href="photo-large.jpg" data-peekbox="trip" data-caption="Day one"&gt;
+  &lt;img src="photo-small.jpg" alt="Beach at sunrise"&gt;
+&lt;/a&gt;</code></pre>
+			</div>
+		</div>
+	</section>
+</main>
+
+<footer class="site-footer">
+	<div class="wrap">
+		<span>Peekbox by <a href="https://bplugins.com">bPlugins</a>. MIT licensed.</span>
+		<span>Photos from <a href="https://picsum.photos">Lorem Picsum</a> (Unsplash).</span>
+	</div>
+</footer>
+</body>
+</html>

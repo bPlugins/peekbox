@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Docs — Peekbox</title>
+	<meta name="description" content="Peekbox reference: link attributes, options, events, methods, the slider, styling, security and WordPress use.">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+	<script type="module" src="./assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+	<div class="wrap">
+		<a class="brand" href="./" aria-label="Peekbox home">
+			<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="#191c35"/><circle cx="16" cy="16" r="7.5" fill="#f6f7fb"/><circle cx="18.5" cy="14" r="3.2" fill="#4f46e5"/></svg>
+			peekbox
+		</a>
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav class="site-nav" id="site-nav" aria-label="Main">
+			<a href="./">Home</a>
+			<a href="lightbox.html">Lightbox</a>
+			<a href="slider.html">Slider</a>
+			<a href="docs.html" aria-current="page">Docs</a>
+			<a class="gh" href="https://github.com/bPlugins/peekbox">GitHub</a>
+		</nav>
+	</div>
+</header>
+
+<main id="main" class="wrap">
+	<div class="page-head">
+		<h1>Docs</h1>
+		<p>Everything the lightbox and the slider can be told to do. For working code, see the <a href="lightbox.html">lightbox</a> and <a href="slider.html">slider</a> demos.</p>
+	</div>
+
+	<div class="layout">
+		<nav class="toc" aria-label="On this page">
+			<h2>Lightbox</h2>
+			<ol>
+				<li><a href="#install">Install</a></li>
+				<li><a href="#usage">Usage</a></li>
+				<li><a href="#attributes">Link attributes</a></li>
+				<li><a href="#items">Items from code</a></li>
+				<li><a href="#options">Options</a></li>
+				<li><a href="#toolbar">Toolbar buttons</a></li>
+				<li><a href="#events">Events</a></li>
+				<li><a href="#api">Methods and properties</a></li>
+				<li><a href="#css">CSS variables</a></li>
+			</ol>
+			<h2>Slider</h2>
+			<ol>
+				<li><a href="#slider">Slider</a></li>
+			</ol>
+			<h2>More</h2>
+			<ol>
+				<li><a href="#security">Security</a></li>
+				<li><a href="#wordpress">WordPress</a></li>
+				<li><a href="#services">External services</a></li>
+				<li><a href="#browsers">Browser support</a></li>
+				<li><a href="react.html">React</a></li>
+				<li><a href="vue.html">Vue</a></li>
+			</ol>
+		</nav>
+
+		<article class="prose">
+			<h2 id="install">Install</h2>
+<pre><code>npm install github:bPlugins/peekbox</code></pre>
+<pre><code>import Peekbox, { Slider } from 'peekbox';
+import 'peekbox/style.css';</code></pre>
+			<p>Without a build step, load <code>dist/peekbox.css</code> and <code>dist/peekbox.umd.js</code>; that sets <code>window.Peekbox</code>, with the slider at <code>Peekbox.Slider</code>.</p>
+			<div class="table-wrap"><table>
+				<thead><tr><th>File</th><th>Use it for</th></tr></thead>
+				<tbody>
+					<tr><td><code>dist/peekbox.js</code></td><td>ES module, for bundlers.</td></tr>
+					<tr><td><code>dist/peekbox.umd.js</code></td><td>Readable browser build (<code>window.Peekbox</code>). Ship this one in WordPress plugins.</td></tr>
+					<tr><td><code>dist/peekbox.min.js</code></td><td>The same, minified, with a source map.</td></tr>
+					<tr><td><code>dist/peekbox.css</code>, <code>dist/peekbox.min.css</code></td><td>Styles, readable and minified.</td></tr>
+				</tbody>
+			</table></div>
+
+			<h2 id="usage">Usage</h2>
+<pre><code>// Links on the page (one click listener, also for links added later)
+const unbind = Peekbox.bind('[data-peekbox]', options);
+
+// Only inside a container
+Peekbox.bind(document.querySelector('.gallery'), 'a.zoom', options);
+
+// From code
+const viewer = Peekbox.open([{ src: 'a.jpg' }, { src: 'b.jpg' }], { start: 1 });</code></pre>
+			<p>Links with the same <code>data-peekbox</code> value open as one gallery, in page order. A link with an empty value opens on its own. <code>bind()</code> returns a function that removes that binding; <code>Peekbox.unbind(selector)</code> removes bindings by selector, or all of them. Clicks with Ctrl, Cmd, Shift or Alt are left to the browser.</p>
+
+			<h2 id="attributes">Link attributes</h2>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Attribute</th><th>What it does</th></tr></thead>
+				<tbody>
+					<tr><td><code>href</code>, <code>data-src</code></td><td>What to show: a URL, <code>#id</code> of an element on the page, or (with <code>data-type="html"</code>) an HTML string. <code>data-src</code> wins.</td></tr>
+					<tr><td><code>data-type</code></td><td><code>image</code>, <code>video</code>, <code>iframe</code>, <code>pdf</code> or <code>html</code>. Usually worked out from the address; YouTube and Vimeo links always are.</td></tr>
+					<tr><td><code>data-caption</code></td><td>Caption. Simple HTML is kept; see <a href="#security">Security</a>.</td></tr>
+					<tr><td><code>data-thumb</code></td><td>Thumbnail image. Defaults to the link's own <code>&lt;img&gt;</code>, or the image itself.</td></tr>
+					<tr><td><code>data-alt</code></td><td>Alt text for the image. Defaults to the alt of the link's <code>&lt;img&gt;</code>.</td></tr>
+					<tr><td><code>data-download</code>, <code>data-download-name</code></td><td>What the download button saves, and the file name.</td></tr>
+					<tr><td><code>data-width</code>, <code>data-height</code></td><td>Size, in pixels, of a video, iframe or HTML box.</td></tr>
+					<tr><td><code>data-poster</code></td><td>Still image shown before a video file plays.</td></tr>
+					<tr><td><code>data-srcset</code>, <code>data-sizes</code></td><td>Responsive sources for the full-size image.</td></tr>
+				</tbody>
+			</table></div>
+
+			<h2 id="items">Items from code</h2>
+			<p><code>Peekbox.open()</code> takes link elements, URLs, or objects with the same fields as the attributes: <code>src</code>, <code>type</code>, <code>caption</code>, <code>thumb</code>, <code>alt</code>, <code>download</code>, <code>downloadName</code>, <code>width</code>, <code>height</code>, <code>poster</code>, <code>srcset</code>, <code>sizes</code>, plus <code>html</code> for an HTML string. Objects from code are trusted: their HTML is not cleaned and their iframes are not limited by <code>frameHosts</code>, unless you say so with <code>sanitize: true</code>.</p>
+
+			<h2 id="options">Options</h2>
+			<p>Pass options to <code>bind()</code> or <code>open()</code>, or change <code>Peekbox.defaults</code> for every viewer.</p>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
+				<tbody>
+					<tr><td><code>start</code></td><td><code>0</code></td><td>Item to show first (with <code>open()</code>).</td></tr>
+					<tr><td><code>groupAttr</code></td><td><code>'data-peekbox'</code></td><td>Attribute whose value groups links into galleries.</td></tr>
+					<tr><td><code>theme</code></td><td><code>'dark'</code></td><td><code>'dark'</code>, <code>'light'</code> or <code>'auto'</code> (follows the system).</td></tr>
+					<tr><td><code>className</code></td><td><code>''</code></td><td>Extra classes on the viewer.</td></tr>
+					<tr><td><code>dir</code></td><td><code>'auto'</code></td><td><code>'ltr'</code>, <code>'rtl'</code>, or <code>'auto'</code> to follow the link or the page.</td></tr>
+					<tr><td><code>transition</code></td><td><code>'slide'</code></td><td><code>'slide'</code>, <code>'fade'</code> or <code>'none'</code>.</td></tr>
+					<tr><td><code>loop</code></td><td><code>true</code></td><td>Go from the last item to the first and back.</td></tr>
+					<tr><td><code>preload</code></td><td><code>1</code></td><td>Items on each side of the current one to load ahead.</td></tr>
+					<tr><td><code>arrows</code></td><td><code>true</code></td><td>Previous and next buttons at the sides.</td></tr>
+					<tr><td><code>toolbar</code></td><td>see <a href="#toolbar">Toolbar</a></td><td><code>{ start, center, end }</code>: button names for each group.</td></tr>
+					<tr><td><code>buttons</code></td><td><code>{}</code></td><td>Your own buttons: <code>{ name: { label, icon, onClick(viewer, event), className } }</code>. Add the name to <code>toolbar</code>.</td></tr>
+					<tr><td><code>thumbnails</code></td><td><code>{ style: 'strip', open: true, minItems: 2 }</code></td><td>Thumbnail bar; <code>style</code> is <code>'strip'</code> or <code>'compact'</code>. <code>false</code> turns it off.</td></tr>
+					<tr><td><code>slideshow</code></td><td><code>{ interval: 4000, autostart: false }</code></td><td>Time per item, and whether it plays on open (not for people who prefer reduced motion).</td></tr>
+					<tr><td><code>captions</code></td><td><code>true</code></td><td><code>false</code> hides captions; a function <code>(item, viewer)</code> returns the caption HTML.</td></tr>
+					<tr><td><code>imageClick</code></td><td><code>'zoom'</code></td><td><code>'zoom'</code>, <code>'close'</code>, <code>'next'</code>, <code>false</code>, or <code>function(viewer, item, event)</code>.</td></tr>
+					<tr><td><code>backdropClick</code></td><td><code>'close'</code></td><td>Click outside the content: <code>'close'</code>, <code>false</code> or a function.</td></tr>
+					<tr><td><code>wheel</code></td><td><code>'zoom'</code></td><td><code>'zoom'</code> (images), <code>'navigate'</code>, or <code>false</code>.</td></tr>
+					<tr><td><code>swipe</code>, <code>swipeToClose</code></td><td><code>true</code></td><td>Swipe sideways between items; swipe up or down to close.</td></tr>
+					<tr><td><code>keyboard</code></td><td><code>true</code></td><td>Arrow keys, Home, End, <kbd>+</kbd>, <kbd>-</kbd> and <kbd>0</kbd>. Escape always closes.</td></tr>
+					<tr><td><code>lockScroll</code></td><td><code>true</code></td><td>Stop the page scrolling while open.</td></tr>
+					<tr><td><code>returnFocus</code></td><td><code>true</code></td><td>Put focus back on the link that opened the viewer.</td></tr>
+					<tr><td><code>sanitize</code></td><td><code>'markup'</code></td><td>Which HTML is cleaned: <code>'markup'</code> (from data attributes), <code>true</code> (all), <code>false</code> (none), or <code>function(html, { item, field })</code>.</td></tr>
+					<tr><td><code>frameHosts</code></td><td>YouTube, Vimeo and Google Maps embeds</td><td>What iframes from page markup may load: <code>"host"</code> or <code>"host/path"</code> entries (a port may be included), or <code>'*'</code> for any web page. PDFs from your own site are always allowed; pages from your own site only when listed (for example <code>location.hostname</code>).</td></tr>
+					<tr><td><code>iframe</code></td><td><code>{ allow, referrerpolicy }</code></td><td>Attributes for iframes.</td></tr>
+					<tr><td><code>defaultType</code></td><td><code>'image'</code></td><td>Type for links whose type can't be told from the address.</td></tr>
+					<tr><td><code>inlineDisplay</code></td><td><code>'block'</code></td><td>CSS <code>display</code> for a hidden page element while it is in the viewer.</td></tr>
+					<tr><td><code>autoplay</code></td><td><code>true</code></td><td>Start videos when they are shown.</td></tr>
+					<tr><td><code>labels</code></td><td>English</td><td>Every word the viewer uses, for translation. See <code>Peekbox.defaults.labels</code>.</td></tr>
+					<tr><td><code>on</code></td><td><code>{}</code></td><td>Event listeners, by event name.</td></tr>
+				</tbody>
+			</table></div>
+
+			<h2 id="toolbar">Toolbar buttons</h2>
+			<p>Default: <code>{ start: ['counter'], center: [], end: ['zoomIn', 'zoomOut', 'fullscreen', 'slideshow', 'thumbnails', 'close'] }</code>.</p>
+			<p>Names you can use: <code>counter</code>, <code>zoomIn</code>, <code>zoomOut</code>, <code>actualSize</code>, <code>rotateLeft</code>, <code>rotateRight</code>, <code>flipH</code>, <code>flipV</code>, <code>fullscreen</code>, <code>download</code>, <code>slideshow</code>, <code>thumbnails</code>, <code>close</code>, and any name from <code>buttons</code>. Zoom, rotate and flip buttons show only for images; the download button only when there is something to download.</p>
+
+			<h2 id="events">Events</h2>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Event</th><th>Listener gets</th><th>When</th></tr></thead>
+				<tbody>
+					<tr><td><code>open</code></td><td><code>(viewer)</code></td><td>The viewer is on the page, before the first item is shown.</td></tr>
+					<tr><td><code>change</code></td><td><code>(viewer, item, previous)</code></td><td>An item is shown, including the first one (then <code>previous</code> is <code>null</code>).</td></tr>
+					<tr><td><code>load</code></td><td><code>(viewer, item)</code></td><td>An item's content is ready (or failed). Also fires for items loaded ahead; compare with <code>viewer.current</code>.</td></tr>
+					<tr><td><code>close</code></td><td><code>(viewer)</code></td><td>Closing starts.</td></tr>
+					<tr><td><code>destroy</code></td><td><code>(viewer)</code></td><td>The viewer is gone and page elements are back in place.</td></tr>
+				</tbody>
+			</table></div>
+			<p><code>viewer.on(name, fn)</code> returns a function that removes the listener; <code>'*'</code> listens to every event and gets the name as the second argument.</p>
+
+			<h2 id="api">Methods and properties</h2>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Name</th><th>What it does</th></tr></thead>
+				<tbody>
+					<tr><td><code>Peekbox.bind()</code>, <code>Peekbox.unbind()</code></td><td>See <a href="#usage">Usage</a>.</td></tr>
+					<tr><td><code>Peekbox.open(list, options)</code></td><td>Open a viewer; returns it.</td></tr>
+					<tr><td><code>Peekbox.current()</code></td><td>The open viewer on top, or <code>null</code>.</td></tr>
+					<tr><td><code>Peekbox.closeAll()</code></td><td>Close every open viewer.</td></tr>
+					<tr><td><code>Peekbox.defaults</code>, <code>Peekbox.version</code></td><td>Default options; the version.</td></tr>
+					<tr><td><code>viewer.next()</code>, <code>prev()</code>, <code>goTo(index)</code></td><td>Move between items.</td></tr>
+					<tr><td><code>viewer.zoomIn()</code>, <code>zoomOut()</code></td><td>Zoom the current image.</td></tr>
+					<tr><td><code>viewer.startSlideshow()</code>, <code>stopSlideshow()</code>, <code>toggleSlideshow()</code></td><td>Control the slideshow.</td></tr>
+					<tr><td><code>viewer.toggleThumbnails()</code>, <code>toggleFullscreen()</code></td><td>Show or hide the thumbnails; full screen.</td></tr>
+					<tr><td><code>viewer.close()</code>, <code>destroy()</code></td><td>Close with the animation, or remove at once.</td></tr>
+					<tr><td><code>viewer.items</code>, <code>index</code>, <code>current</code>, <code>root</code></td><td>The items, the current index and item, and the <code>&lt;dialog&gt;</code>.</td></tr>
+				</tbody>
+			</table></div>
+			<p>Each item also carries <code>el</code> (its element in the viewer), <code>media</code> (the content), <code>trigger</code> (the link it came from) and <code>state</code> (<code>idle</code>, <code>loading</code>, <code>ready</code> or <code>error</code>).</p>
+
+			<h2 id="css">CSS variables</h2>
+			<p>Set these on <code>.peekbox</code>, or on a class you pass in <code>className</code>.</p>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Variable</th><th>What it sets</th></tr></thead>
+				<tbody>
+					<tr><td><code>--peekbox-backdrop</code></td><td>Background behind the content.</td></tr>
+					<tr><td><code>--peekbox-text</code>, <code>--peekbox-muted</code></td><td>Text colour; captions and counter.</td></tr>
+					<tr><td><code>--peekbox-accent</code>, <code>--peekbox-focus</code></td><td>Current thumbnail and slideshow bar; focus ring.</td></tr>
+					<tr><td><code>--peekbox-hover</code>, <code>--peekbox-arrow-bg</code></td><td>Button hover and arrow backgrounds.</td></tr>
+					<tr><td><code>--peekbox-panel</code>, <code>--peekbox-panel-text</code>, <code>--peekbox-panel-padding</code></td><td>The box around HTML content.</td></tr>
+					<tr><td><code>--peekbox-content-width</code>, <code>--peekbox-content-max</code></td><td>Width of videos, pages and HTML, and the largest width HTML may take.</td></tr>
+					<tr><td><code>--peekbox-button-size</code>, <code>--peekbox-icon-size</code></td><td>Toolbar buttons.</td></tr>
+					<tr><td><code>--peekbox-thumb-width</code>, <code>--peekbox-thumb-height</code>, <code>--peekbox-thumb-gap</code></td><td>Thumbnails.</td></tr>
+					<tr><td><code>--peekbox-speed</code>, <code>--peekbox-gap</code>, <code>--peekbox-side</code>, <code>--peekbox-radius</code></td><td>Animation time, space between items, side margin, corner radius.</td></tr>
+				</tbody>
+			</table></div>
+
+			<h2 id="slider">Slider</h2>
+<pre><code>const slider = new Slider(element, { thumbnails: 'strip' });</code></pre>
+			<p>The element's children become the slides; or put them in a <code>.peekbox-slider__rail</code> yourself (handy with React or Vue, which then keep their own nodes).</p>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
+				<tbody>
+					<tr><td><code>start</code></td><td><code>0</code></td><td>Slide to show first.</td></tr>
+					<tr><td><code>arrows</code>, <code>dots</code></td><td><code>true</code>, <code>false</code></td><td>Previous and next buttons; a dot per slide.</td></tr>
+					<tr><td><code>thumbnails</code></td><td><code>false</code></td><td><code>'strip'</code> or <code>'compact'</code>, from each slide's <code>data-thumb</code> or first image.</td></tr>
+					<tr><td><code>loop</code></td><td><code>false</code></td><td>"Next" on the last slide goes to the first.</td></tr>
+					<tr><td><code>dir</code></td><td><code>'auto'</code></td><td><code>'ltr'</code>, <code>'rtl'</code> or <code>'auto'</code>.</td></tr>
+					<tr><td><code>mouseDrag</code></td><td><code>true</code></td><td>Drag with the mouse. A drag never counts as a click.</td></tr>
+					<tr><td><code>labels</code>, <code>on</code></td><td></td><td>Text for translation; listeners (<code>change</code>, <code>destroy</code>).</td></tr>
+				</tbody>
+			</table></div>
+			<p>Methods: <code>next()</code>, <code>prev()</code>, <code>goTo(index)</code>, <code>update()</code> after adding or removing slides, and <code>destroy()</code>. Properties: <code>index</code>, <code>slides</code>. The <code>change</code> listener gets <code>(slider, index, previous)</code>. Layout comes from CSS variables: <code>--peekbox-slider-per-view</code>, <code>--peekbox-slider-gap</code>, <code>--peekbox-slider-arrow-size</code>, <code>--peekbox-slider-arrow-bg</code>, <code>--peekbox-slider-arrow-color</code>, <code>--peekbox-slider-accent</code> and the <code>--peekbox-slider-thumb-*</code> sizes.</p>
+
+			<h2 id="security">Security</h2>
+			<p>Peekbox treats page markup as untrusted and JavaScript as trusted. In WordPress that matters: authors who may not post scripts can still write <code>data-*</code> attributes.</p>
+			<ul>
+				<li><strong>HTML from markup is cleaned.</strong> Captions and <code>data-type="html"</code> content from links keep formatting, links, images and tables; scripts, event handlers, styles, ids, forms and frames are removed, and only <code>http(s)</code>, <code>mailto:</code> and <code>tel:</code> links survive. Links that open a new tab get <code>rel="noopener noreferrer"</code>.</li>
+				<li><strong>Iframes from markup are limited.</strong> They may load the YouTube, Vimeo and Google Maps embed addresses and PDFs from your own site. Other pages, your own included, must be listed in <code>frameHosts</code>, so an author can't show, say, an admin screen inside the viewer. Entries can include a path, so <code>www.google.com/maps/embed</code> does not open the rest of google.com. Anything else shows a message with a link instead.</li>
+				<li><strong>Addresses are checked after parsing.</strong> <code>javascript:</code> and other unsafe schemes are refused for images, videos, iframes, thumbnails and downloads, also when written with spaces or mixed case.</li>
+				<li><strong>Players get messages only from their own site.</strong> Pausing YouTube and Vimeo uses <code>postMessage</code> addressed to the player's exact origin.</li>
+				<li><strong>Options can't change built-in objects.</strong> <code>__proto__</code>, <code>constructor</code> and <code>prototype</code> keys are ignored when options are merged.</li>
+			</ul>
+			<p>For HTML you build from user input in your own code, pass <code>sanitize: true</code> or your own sanitizer function.</p>
+
+			<h2 id="wordpress">WordPress</h2>
+			<p>Peekbox has no dependencies, loads nothing from other sites, and ships readable source next to the minified files, as the WordPress.org guidelines ask. To use it in a plugin, copy <code>dist/peekbox.umd.js</code> and <code>dist/peekbox.css</code> into the plugin and register them under the shared handle <code>peekbox</code>, so two plugins don't load two copies:</p>
+<pre><code>wp_register_style( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.css', __FILE__ ), array(), '1.0.0' );
+wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __FILE__ ), array(), '1.0.0', array( 'in_footer' => true ) );</code></pre>
+			<p>If two plugins bundle different versions anyway, the newer one stays on <code>window.Peekbox</code>; <code>Peekbox.noConflict()</code> gives back the other.</p>
+			<p>Escape data attributes in PHP (<code>esc_url()</code> for <code>href</code> and <code>data-src</code>, <code>esc_attr()</code> for the rest), and keep the default <code>sanitize: 'markup'</code>. If your plugin lets editors embed any page in an iframe, set <code>frameHosts: '*'</code> only for those galleries.</p>
+
+			<h2 id="services">External services</h2>
+			<p>Peekbox contacts no service by itself. It loads one only when a visitor opens an item that points to it:</p>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Service</th><th>When</th><th>What is sent</th><th>Terms</th></tr></thead>
+				<tbody>
+					<tr><td>YouTube (privacy-enhanced mode, <code>youtube-nocookie.com</code>)</td><td>A YouTube item is shown</td><td>The video id and the usual browser request data</td><td><a href="https://www.youtube.com/t/terms">Terms</a>, <a href="https://policies.google.com/privacy">Privacy</a></td></tr>
+					<tr><td>Vimeo (with Do Not Track)</td><td>A Vimeo item is shown</td><td>The video id and the usual browser request data</td><td><a href="https://vimeo.com/terms">Terms</a>, <a href="https://vimeo.com/privacy">Privacy</a></td></tr>
+					<tr><td>Google Maps</td><td>A map embed is shown</td><td>The map address and the usual browser request data</td><td><a href="https://www.google.com/intl/en/help/terms_maps/">Terms</a>, <a href="https://policies.google.com/privacy">Privacy</a></td></tr>
+				</tbody>
+			</table></div>
+			<p>WordPress plugins that bundle Peekbox should list these in their readme if they can show such items.</p>
+
+			<h2 id="browsers">Browser support</h2>
+			<p>Current Chrome, Edge, Firefox and Safari (Safari 16 or later): Peekbox uses the <code>&lt;dialog&gt;</code> element, container query units and CSS scroll snap.</p>
+		</article>
+	</div>
+</main>
+
+<footer class="site-footer">
+	<div class="wrap">
+		<span>Peekbox by <a href="https://bplugins.com">bPlugins</a>. MIT licensed.</span>
+		<span>Photos from <a href="https://picsum.photos">Lorem Picsum</a> (Unsplash).</span>
+	</div>
+</footer>
+</body>
+</html>
