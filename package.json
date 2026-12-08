@@ -1,0 +1,54 @@
+{
+  "name": "peekbox",
+  "version": "1.0.0",
+  "description": "A dependency-free lightbox and slider for images, video, YouTube, Vimeo, iframes, PDFs and HTML.",
+  "type": "module",
+  "main": "./dist/peekbox.umd.cjs",
+  "module": "./dist/peekbox.js",
+  "style": "./dist/peekbox.css",
+  "exports": {
+    ".": {
+      "import": "./dist/peekbox.js",
+      "require": "./dist/peekbox.umd.cjs"
+    },
+    "./style.css": "./dist/peekbox.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "build": "vite build && vite build --mode min && node scripts/postbuild.mjs",
+    "prepare": "npm run build",
+    "site:dev": "vite --config vite.site.config.js",
+    "site:build": "npm run build && vite build --config vite.site.config.js && mkdir -p site-dist/dist && cp dist/peekbox.js dist/peekbox.css dist/peekbox.umd.js dist/peekbox.min.js dist/peekbox.min.css site-dist/dist/",
+    "check": "node scripts/check-dist.mjs"
+  },
+  "keywords": [
+    "lightbox",
+    "gallery",
+    "slider",
+    "modal",
+    "image-viewer",
+    "dialog"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^8.4.1"
+  },
+  "homepage": "https://bplugins.github.io/peekbox/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bPlugins/peekbox.git"
+  },
+  "unpkg": "./dist/peekbox.min.js",
+  "jsdelivr": "./dist/peekbox.min.js"
+}
