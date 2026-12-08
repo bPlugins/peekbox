@@ -48,9 +48,21 @@
 }
 
 .peekbox[open] {
+	display: block;
+}
+
+/* Holds everything; this box, not the dialog, goes full screen. */
+.peekbox-shell {
+	position: relative;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	grid-template-rows: auto minmax(0, 1fr) auto;
+	width: 100%;
+	height: 100%;
+}
+
+.peekbox-shell:fullscreen {
+	background: var(--peekbox-backdrop);
 }
 
 .peekbox::backdrop {
@@ -107,7 +119,7 @@
 	display: none !important;
 }
 
-:where(.peekbox, .peekbox-bar, .peekbox-stage, .peekbox-item, .peekbox-item__area, .peekbox-media, .peekbox-caption, .peekbox-thumbs, .peekbox-thumbs__track, .peekbox-thumb, .peekbox-button, .peekbox-arrow, .peekbox-image, .peekbox-frame, .peekbox-video) {
+:where(.peekbox, .peekbox-shell, .peekbox-bar, .peekbox-stage, .peekbox-item, .peekbox-item__area, .peekbox-media, .peekbox-caption, .peekbox-thumbs, .peekbox-thumbs__track, .peekbox-thumb, .peekbox-button, .peekbox-arrow, .peekbox-image, .peekbox-frame, .peekbox-video) {
 	box-sizing: border-box;
 }
 

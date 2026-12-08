@@ -243,11 +243,15 @@ export default class Peekbox extends Emitter {
 			tabindex: '-1',
 		});
 		this.root.classList.add('is-entering');
+		// Browsers refuse full screen on a <dialog>, so everything sits in a
+		// box inside it, and that box is what goes full screen.
+		this.shell = h('div', { class: 'peekbox-shell' });
+		this.root.append(this.shell);
 
 		this.bar = h('div', { class: 'peekbox-bar' });
 		this.stage = h('div', { class: 'peekbox-stage' });
 		this.live = h('div', { class: 'peekbox-sr', 'aria-live': 'polite', 'aria-atomic': 'true' });
-		this.root.append(h('p', { class: 'peekbox-sr', id: hintId, text: this.label('hint') }), this.bar, this.stage, this.live);
+		this.shell.append(h('p', { class: 'peekbox-sr', id: hintId, text: this.label('hint') }), this.bar, this.stage, this.live);
 
 		for (const item of this.items) {
 			const area = h('div', { class: 'peekbox-item__area' });
@@ -267,13 +271,13 @@ export default class Peekbox extends Emitter {
 		if (o.arrows && this.items.length > 1) {
 			this.prevButton = this.#button('prev', 'peekbox-arrow peekbox-arrow--prev', () => this.prev());
 			this.nextButton = this.#button('next', 'peekbox-arrow peekbox-arrow--next', () => this.next());
-			this.root.append(this.prevButton, this.nextButton);
+			this.shell.append(this.prevButton, this.nextButton);
 		}
 
 		this.#buildToolbar();
 		this.#buildThumbnails();
 		this.progress = h('div', { class: 'peekbox-progress', 'aria-hidden': 'true' });
-		this.root.append(this.progress);
+		this.shell.append(this.progress);
 	}
 
 	#captionFor(item) {
@@ -374,7 +378,7 @@ export default class Peekbox extends Emitter {
 			item.thumbButton = button;
 			this.thumbsTrack.append(button);
 		}
-		this.root.append(this.thumbs);
+		this.shell.append(this.thumbs);
 		this.root.classList.toggle('has-thumbs', t.open !== false);
 	}
 
@@ -420,7 +424,7 @@ export default class Peekbox extends Emitter {
 		this.stopSlideshow();
 		this.emit('close');
 		for (const item of this.items) deactivateContent(item, pauseEmbeddedPlayer);
-		if (document.fullscreenElement === this.root) document.exitFullscreen?.().catch(() => {});
+		if (this.shell && document.fullscreenElement === this.shell) document.exitFullscreen?.().catch(() => {});
 		this.root.classList.add('is-leaving');
 		const speed = reducedMotion() ? 0 : 400;
 		if (!speed) this.destroy();
@@ -438,6 +442,7 @@ export default class Peekbox extends Emitter {
 			restoreContent(item);
 			item.zoom = null;
 		}
+		if (this.shell && document.fullscreenElement === this.shell) document.exitFullscreen?.().catch(() => {});
 		if (this.root) {
 			try {
 				if (this.root.open && typeof this.root.close === 'function') this.root.close();
@@ -459,6 +464,7 @@ export default class Peekbox extends Emitter {
 			}
 		}
 		this.root = null;
+		this.shell = null;
 		if (wasOpen) this.emit('destroy');
 		this.clear();
 	}
@@ -676,7 +682,7 @@ export default class Peekbox extends Emitter {
 	toggleFullscreen() {
 		if (!document.fullscreenEnabled) return;
 		if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-		else this.root.requestFullscreen?.().catch(() => {});
+		else this.shell?.requestFullscreen?.().catch(() => {});
 	}
 
 	/* ---------------------------------------------------------------- */
@@ -771,7 +777,7 @@ export default class Peekbox extends Emitter {
 		on(document, 'fullscreenchange', () => {
 			const button = this.controls?.get('fullscreen');
 			if (!button) return;
-			const full = document.fullscreenElement === this.root;
+			const full = !!this.shell && document.fullscreenElement === this.shell;
 			button.innerHTML = full ? icons.exitFullscreen : icons.fullscreen;
 			button.setAttribute('aria-label', this.label(full ? 'exitFullscreen' : 'fullscreen'));
 			button.title = this.label(full ? 'exitFullscreen' : 'fullscreen');
