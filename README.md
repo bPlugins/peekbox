@@ -59,18 +59,22 @@ new Slider('#photos', { thumbnails: 'strip' });
 
 `href` / `data-src`, `data-type` (`image`, `video`, `iframe`, `pdf`, `html`), `data-caption`, `data-thumb`, `data-alt`, `data-download`, `data-download-name`, `data-width`, `data-height`, `data-poster`, `data-srcset`, `data-sizes`.
 
+Inside HTML shown in the viewer, `data-peekbox-no-drag` keeps drags on that element (a scrolling strip, a map) from changing items or closing the viewer.
+
 ### Main options
 
 | Option | Default | |
 | --- | --- | --- |
 | `theme` | `'dark'` | `'dark'`, `'light'` or `'auto'` |
 | `transition` | `'slide'` | `'slide'`, `'fade'` or `'none'` |
-| `toolbar` | `{ start: ['counter'], center: [], end: ['zoomIn', 'zoomOut', 'fullscreen', 'slideshow', 'thumbnails', 'close'] }` | Button names per group |
+| `toolbar` | `{ start: ['counter'], center: [], end: ['zoomIn', 'zoomOut', 'fullscreen', 'slideshow', 'thumbnails', 'close'] }` | Button names per group; also `zoom`, `reset`, `actualSize`, `rotateLeft`, `rotateRight`, `flipH`, `flipV`, `download` |
 | `buttons` | `{}` | Your own buttons: `{ name: { label, icon, onClick } }` |
 | `thumbnails` | `{ style: 'strip', open: true, minItems: 2 }` | `false` to turn off |
 | `slideshow` | `{ interval: 4000, autostart: false }` | |
 | `imageClick` / `wheel` | `'zoom'` / `'zoom'` | What a click and the wheel do |
 | `dir` | `'auto'` | `'ltr'`, `'rtl'` or follow the page |
+| `hash` | `false` | Give the open item an address (`#trip-2`) that can be linked to; Back closes the viewer |
+| `parent` | `<body>` | Where the viewer is placed: an element, a shadow root or a function |
 | `sanitize` | `'markup'` | Which HTML is cleaned: from markup, all (`true`), none (`false`) or your function |
 | `frameHosts` | YouTube, Vimeo, Google Maps embeds | What iframes from markup may load; `'*'` for any |
 | `labels` | English | Every word the viewer uses |

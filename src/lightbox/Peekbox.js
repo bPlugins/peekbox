@@ -37,6 +37,17 @@ export const DEFAULTS = {
 	theme: 'dark',
 	/** Extra class names for the viewer. */
 	className: '',
+	/**
+	 * Where the viewer is placed: an element, a shadow root, or a function
+	 * returning one. Default: the page's <body>.
+	 */
+	parent: null,
+	/**
+	 * Give the open item its own address (#name-2), so it can be linked to and
+	 * the Back button closes the viewer. With bind(), true uses the gallery
+	 * name from the link's attribute; with open(), pass the name as a string.
+	 */
+	hash: false,
 	/** 'auto' (from the link or the page), 'ltr' or 'rtl'. */
 	dir: 'auto',
 	/** How items change: 'slide' | 'fade' | 'none'. */
@@ -104,6 +115,8 @@ export const DEFAULTS = {
 		next: 'Next',
 		zoomIn: 'Zoom in',
 		zoomOut: 'Zoom out',
+		zoom: 'Zoom',
+		reset: 'Reset',
 		actualSize: 'Actual size',
 		rotateLeft: 'Rotate left',
 		rotateRight: 'Rotate right',
@@ -129,10 +142,25 @@ export const DEFAULTS = {
 	on: {},
 };
 
-const BUILT_IN = ['counter', 'zoomIn', 'zoomOut', 'actualSize', 'rotateLeft', 'rotateRight', 'flipH', 'flipV', 'fullscreen', 'download', 'slideshow', 'thumbnails', 'close'];
-const ZOOM_BUTTONS = new Set(['zoomIn', 'zoomOut', 'actualSize', 'rotateLeft', 'rotateRight', 'flipH', 'flipV']);
+const BUILT_IN = ['counter', 'zoomIn', 'zoomOut', 'zoom', 'reset', 'actualSize', 'rotateLeft', 'rotateRight', 'flipH', 'flipV', 'fullscreen', 'download', 'slideshow', 'thumbnails', 'close'];
+const ZOOM_BUTTONS = new Set(['zoomIn', 'zoomOut', 'zoom', 'reset', 'actualSize', 'rotateLeft', 'rotateRight', 'flipH', 'flipV']);
 const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), video, audio';
-const NO_DRAG = 'input, textarea, select, button, [contenteditable]:not([contenteditable="false"]), video, audio, iframe, .peekbox-caption';
+// Mark your own content with data-peekbox-no-drag to keep its drags (e.g. a scrolling strip) from moving the gallery.
+const NO_DRAG = 'input, textarea, select, button, [contenteditable]:not([contenteditable="false"]), video, audio, iframe, .peekbox-caption, [data-peekbox-no-drag]';
+const HASH = /^#(.+)-(\d+)$/;
+
+/** "#name-3" → { name, index: 2 }, or null. */
+export function parseHash(hash) {
+	const match = HASH.exec(hash || '');
+	if (!match) return null;
+	try {
+		return { name: decodeURIComponent(match[1]), index: Number(match[2]) - 1 };
+	} catch {
+		return null;
+	}
+}
+
+const hashFor = (name, index) => `#${encodeURIComponent(name)}-${index + 1}`;
 
 const open = new Set();
 let uid = 0;
@@ -336,6 +364,10 @@ export default class Peekbox extends Emitter {
 				return this.#button(name, cls, () => this.zoomIn());
 			case 'zoomOut':
 				return this.#button(name, cls, () => this.zoomOut());
+			case 'zoom':
+				return this.#button(name, cls, () => this.current?.zoom?.step());
+			case 'reset':
+				return this.#button(name, cls, () => this.current?.zoom?.restore());
 			case 'actualSize':
 				return this.#button(name, cls, () => this.current?.zoom?.toggleActualSize());
 			case 'rotateLeft':
@@ -390,7 +422,9 @@ export default class Peekbox extends Emitter {
 		const o = this.options;
 		this.state = 'opening';
 		open.add(this);
-		document.body.append(this.root);
+		this.#mountPoint().append(this.root);
+		this.index = clamp(o.start | 0, 0, this.items.length - 1);
+		this.#startHistory();
 		this.#attach();
 		if (o.lockScroll) {
 			lockScroll();
@@ -404,7 +438,6 @@ export default class Peekbox extends Emitter {
 			/* not focusable */
 		}
 		this.openedAt = performance.now();
-		this.index = clamp(o.start | 0, 0, this.items.length - 1);
 		this.emit('open');
 		this.goTo(this.index, { animate: false });
 		requestAnimationFrame(() => {
@@ -417,14 +450,55 @@ export default class Peekbox extends Emitter {
 		if (o.slideshow?.autostart && this.items.length > 1 && !reducedMotion()) this.startSlideshow();
 	}
 
+	/** The element (or shadow root) the viewer goes in. */
+	#mountPoint() {
+		let target = this.options.parent;
+		if (typeof target === 'function') target = target(this);
+		if (target && typeof target.append === 'function' && target.isConnected !== false) return target;
+		return document.body;
+	}
+
+	/* ---------------------------------------------------------------- */
+	/* Address (hash) and the Back button                               */
+	/* ---------------------------------------------------------------- */
+
+	#startHistory() {
+		const name = typeof this.options.hash === 'string' ? this.options.hash : '';
+		if (!name || typeof history === 'undefined') return;
+		this.hashName = name;
+		const hash = hashFor(name, this.index);
+		// Opened from a link to this item: the address is already right, and
+		// Back should leave as it came. Otherwise add an entry that Back removes.
+		if (location.hash === hash) {
+			this.history = 'replace';
+		} else {
+			this.history = 'push';
+			history.pushState({ ...(history.state || {}), peekbox: this.id }, '', hash);
+		}
+	}
+
+	#updateHistory() {
+		if (!this.history) return;
+		history.replaceState(history.state, '', hashFor(this.hashName, this.index));
+	}
+
+	#endHistory() {
+		const mode = this.history;
+		if (!mode) return;
+		this.history = null;
+		if (mode === 'push' && history.state?.peekbox === this.id) history.back();
+		else if (parseHash(location.hash)?.name === this.hashName) history.replaceState(history.state, '', location.pathname + location.search);
+	}
+
 	/** Close with the closing animation. */
 	close() {
 		if (this.state === 'closing' || this.state === 'closed') return;
 		this.state = 'closing';
 		this.stopSlideshow();
+		this.#endHistory();
 		this.emit('close');
 		for (const item of this.items) deactivateContent(item, pauseEmbeddedPlayer);
-		if (this.shell && document.fullscreenElement === this.shell) document.exitFullscreen?.().catch(() => {});
+		if (this.#isFullscreen()) document.exitFullscreen?.().catch(() => {});
 		this.root.classList.add('is-leaving');
 		const speed = reducedMotion() ? 0 : 400;
 		if (!speed) this.destroy();
@@ -437,12 +511,13 @@ export default class Peekbox extends Emitter {
 		const wasOpen = !!this.root;
 		this.state = 'closed';
 		this.stopSlideshow();
+		this.#endHistory();
 		this.#detach();
 		for (const item of this.items) {
 			restoreContent(item);
 			item.zoom = null;
 		}
-		if (this.shell && document.fullscreenElement === this.shell) document.exitFullscreen?.().catch(() => {});
+		if (this.#isFullscreen()) document.exitFullscreen?.().catch(() => {});
 		if (this.root) {
 			try {
 				if (this.root.open && typeof this.root.close === 'function') this.root.close();
@@ -496,7 +571,7 @@ export default class Peekbox extends Emitter {
 		}
 		const dir = direction || (previous ? Math.sign(target - previous.index) : 1);
 		// Focus on something in the item that is leaving would fall out of the dialog.
-		if (previous?.el.contains(document.activeElement)) this.#focusRoot();
+		if (previous?.el.contains(this.#activeElement())) this.#focusRoot();
 		this.index = target;
 		this.shown = true;
 		this.#position(animate && this.options.transition !== 'none' && !reducedMotion(), dir);
@@ -510,6 +585,7 @@ export default class Peekbox extends Emitter {
 		if (item.state === 'ready') activateContent(item, this);
 
 		this.live.textContent = this.label('position', { current: target + 1, total: count });
+		if (previous) this.#updateHistory();
 		this.refreshControls();
 		this.#restartSlideshowTimer();
 		this.emit('change', item, previous);
@@ -519,6 +595,16 @@ export default class Peekbox extends Emitter {
 		const count = this.items.length;
 		if (this.options.loop && count > 1) return this.items[((index % count) + count) % count];
 		return this.items[index] || null;
+	}
+
+	/** The focused element, also when the viewer sits in a shadow root. */
+	#activeElement() {
+		return this.root?.getRootNode?.().activeElement ?? document.activeElement;
+	}
+
+	/** Is the viewer full screen? (In a shadow root, document.fullscreenElement is the host.) */
+	#isFullscreen() {
+		return !!this.shell && this.shell.getRootNode?.().fullscreenElement === this.shell;
 	}
 
 	#focusRoot() {
@@ -615,6 +701,14 @@ export default class Peekbox extends Emitter {
 			if (!zoom) continue;
 			if (name === 'zoomIn') setDisabled(button, !zoom.canZoomIn);
 			if (name === 'zoomOut') setDisabled(button, !zoom.isZoomed);
+			if (name === 'reset') setDisabled(button, !zoom.isChanged);
+			if (name === 'zoom') {
+				const out = !zoom.canZoomIn;
+				if (button.dataset.state !== String(out)) {
+					button.dataset.state = String(out);
+					button.innerHTML = out ? icons.zoomOut : icons.zoom;
+				}
+			}
 		}
 		const download = this.controls.get('download');
 		if (download) {
@@ -771,13 +865,21 @@ export default class Peekbox extends Emitter {
 		on(this.root, 'close', () => {
 			if (this.state !== 'closing' && this.state !== 'closed') this.destroy();
 		});
+		if (this.history) {
+			// Back (or Forward to another address) closes the viewer.
+			on(window, 'popstate', () => {
+				if (history.state?.peekbox === this.id || this.state === 'closing' || this.state === 'closed') return;
+				this.history = null;
+				this.close();
+			});
+		}
 		on(this.stage, 'click', (event) => this.#onClick(event));
 		on(this.stage, 'pointerdown', (event) => this.#onPointerDown(event));
 		on(this.stage, 'wheel', (event) => this.#onWheel(event), { passive: false });
 		on(document, 'fullscreenchange', () => {
 			const button = this.controls?.get('fullscreen');
 			if (!button) return;
-			const full = !!this.shell && document.fullscreenElement === this.shell;
+			const full = this.#isFullscreen();
 			button.innerHTML = full ? icons.exitFullscreen : icons.fullscreen;
 			button.setAttribute('aria-label', this.label(full ? 'exitFullscreen' : 'fullscreen'));
 			button.title = this.label(full ? 'exitFullscreen' : 'fullscreen');
@@ -804,7 +906,8 @@ export default class Peekbox extends Emitter {
 
 	#onKey(event) {
 		if (!this.options.keyboard || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-		if (event.target.closest?.(TYPING)) return;
+		const target = event.composedPath?.()[0] || event.target;
+		if (target.closest?.(TYPING)) return;
 		const back = this.isRtl ? 'ArrowRight' : 'ArrowLeft';
 		const zoom = this.current?.zoom;
 		let handled = true;

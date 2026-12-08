@@ -108,6 +108,7 @@ const viewer = Peekbox.open([{ src: 'a.jpg' }, { src: 'b.jpg' }], { start: 1 });
 					<tr><td><code>data-srcset</code>, <code>data-sizes</code></td><td>Responsive sources for the full-size image.</td></tr>
 				</tbody>
 			</table></div>
+			<p>Inside HTML you show in the viewer, add <code>data-peekbox-no-drag</code> to anything people drag themselves, such as a strip that scrolls sideways or a map, so their drags don't move to another item or close the viewer. Form fields, buttons, video, audio and iframes already work this way.</p>
 
 			<h2 id="items">Items from code</h2>
 			<p><code>Peekbox.open()</code> takes link elements, URLs, or objects with the same fields as the attributes: <code>src</code>, <code>type</code>, <code>caption</code>, <code>thumb</code>, <code>alt</code>, <code>download</code>, <code>downloadName</code>, <code>width</code>, <code>height</code>, <code>poster</code>, <code>srcset</code>, <code>sizes</code>, plus <code>html</code> for an HTML string. Objects from code are trusted: their HTML is not cleaned and their iframes are not limited by <code>frameHosts</code>, unless you say so with <code>sanitize: true</code>.</p>
@@ -121,6 +122,8 @@ const viewer = Peekbox.open([{ src: 'a.jpg' }, { src: 'b.jpg' }], { start: 1 });
 					<tr><td><code>groupAttr</code></td><td><code>'data-peekbox'</code></td><td>Attribute whose value groups links into galleries.</td></tr>
 					<tr><td><code>theme</code></td><td><code>'dark'</code></td><td><code>'dark'</code>, <code>'light'</code> or <code>'auto'</code> (follows the system).</td></tr>
 					<tr><td><code>className</code></td><td><code>''</code></td><td>Extra classes on the viewer.</td></tr>
+					<tr><td><code>parent</code></td><td>the page's <code>&lt;body&gt;</code></td><td>Where the viewer is placed: an element, a shadow root, or a function returning one. In a shadow root, add Peekbox's CSS inside it too.</td></tr>
+					<tr><td><code>hash</code></td><td><code>false</code></td><td>Give the open item its own address, like <code>#trip-2</code>, so it can be linked to, and the Back button closes the viewer. With <code>bind()</code>, <code>true</code> names it after the gallery (the <code>data-peekbox</code> value), and opening such an address opens that item. With <code>open()</code>, pass the name as a string.</td></tr>
 					<tr><td><code>dir</code></td><td><code>'auto'</code></td><td><code>'ltr'</code>, <code>'rtl'</code>, or <code>'auto'</code> to follow the link or the page.</td></tr>
 					<tr><td><code>transition</code></td><td><code>'slide'</code></td><td><code>'slide'</code>, <code>'fade'</code> or <code>'none'</code>.</td></tr>
 					<tr><td><code>loop</code></td><td><code>true</code></td><td>Go from the last item to the first and back.</td></tr>
@@ -151,7 +154,7 @@ const viewer = Peekbox.open([{ src: 'a.jpg' }, { src: 'b.jpg' }], { start: 1 });
 
 			<h2 id="toolbar">Toolbar buttons</h2>
 			<p>Default: <code>{ start: ['counter'], center: [], end: ['zoomIn', 'zoomOut', 'fullscreen', 'slideshow', 'thumbnails', 'close'] }</code>.</p>
-			<p>Names you can use: <code>counter</code>, <code>zoomIn</code>, <code>zoomOut</code>, <code>actualSize</code>, <code>rotateLeft</code>, <code>rotateRight</code>, <code>flipH</code>, <code>flipV</code>, <code>fullscreen</code>, <code>download</code>, <code>slideshow</code>, <code>thumbnails</code>, <code>close</code>, and any name from <code>buttons</code>. Zoom, rotate and flip buttons show only for images; the download button only when there is something to download.</p>
+			<p>Names you can use: <code>counter</code>, <code>zoomIn</code>, <code>zoomOut</code>, <code>zoom</code> (one button that steps through fit, real size and largest), <code>reset</code> (undoes zoom, rotation and flips), <code>actualSize</code>, <code>rotateLeft</code>, <code>rotateRight</code>, <code>flipH</code>, <code>flipV</code>, <code>fullscreen</code>, <code>download</code>, <code>slideshow</code>, <code>thumbnails</code>, <code>close</code>, and any name from <code>buttons</code>. Zoom, rotate and flip buttons show only for images; the download button only when there is something to download.</p>
 
 			<h2 id="events">Events</h2>
 			<div class="table-wrap"><table>

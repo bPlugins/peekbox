@@ -151,7 +151,33 @@ export default class ImageZoom {
 		else this.set({ flipX: -this.flipX }, true);
 	}
 
+	/** Next zoom level, one step per call: fit → real size (when larger) → largest → fit. */
+	step(px, py) {
+		const next = [this.actualScale, this.maxScale].find((s) => s > 1.05 && s > this.scale + 0.01);
+		if (next) this.zoomTo(next, px, py);
+		else this.reset();
+	}
+
+	/** Has the image been zoomed, rotated or flipped? */
+	get isChanged() {
+		return this.isZoomed || this.rotation % 360 !== 0 || this.flipX !== 1 || this.flipY !== 1;
+	}
+
+	/** Back to fit: zoom and pan only. */
 	reset(animate = true) {
 		this.set({ scale: 1, x: 0, y: 0 }, animate);
+	}
+
+	/** Back to how the image first appeared: zoom, pan, rotation and flips. */
+	restore(animate = true) {
+		const turned = this.sideways;
+		this.rotation = 0;
+		this.flipX = 1;
+		this.flipY = 1;
+		this.scale = 1;
+		this.x = 0;
+		this.y = 0;
+		if (turned) this.layout();
+		this.set({}, animate);
 	}
 }
