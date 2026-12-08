@@ -240,6 +240,61 @@ wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __F
 			<p>If two plugins bundle different versions anyway, the newer one stays on <code>window.Peekbox</code>; <code>Peekbox.noConflict()</code> gives back the other.</p>
 			<p>Escape data attributes in PHP (<code>esc_url()</code> for <code>href</code> and <code>data-src</code>, <code>esc_attr()</code> for the rest), and keep the default <code>sanitize: 'markup'</code>. If your plugin lets editors embed any page in an iframe, set <code>frameHosts: '*'</code> only for those galleries.</p>
 
+			<h3>Share one copy</h3>
+			<p>Register the handle only when no other plugin has, so the first plugin's copy serves every lightbox on the page. Register it on <code>init</code>, before your blocks:</p>
+<pre><code>if ( ! wp_script_is( 'peekbox', 'registered' ) ) {
+	wp_register_script( 'peekbox', plugins_url( 'assets/js/peekbox.umd.js', __FILE__ ), array(), '1.0.0', true );
+}
+if ( ! wp_style_is( 'peekbox', 'registered' ) ) {
+	wp_register_style( 'peekbox', plugins_url( 'assets/css/peekbox.css', __FILE__ ), array(), '1.0.0' );
+}</code></pre>
+
+			<h3>Blocks built with @wordpress/scripts</h3>
+			<p>Map the <code>peekbox</code> import to the global, so your bundle doesn't include its own copy and its <code>.asset.php</code> lists the <code>peekbox</code> handle as a dependency:</p>
+<pre><code>// webpack.config.js
+const DependencyExtractionWebpackPlugin = require('@wordpress/dependency-extraction-webpack-plugin');
+
+plugins: [
+	...defaultConfig.plugins.filter((p) =&gt; p.constructor.name !== 'DependencyExtractionWebpackPlugin'),
+	new DependencyExtractionWebpackPlugin({
+		requestToExternal: (request) =&gt; (request === 'peekbox' ? 'Peekbox' : undefined),
+		requestToHandle: (request) =&gt; (request === 'peekbox' ? 'peekbox' : undefined),
+	}),
+],</code></pre>
+			<p>Then <code>import Peekbox from 'peekbox';</code> in your code, and add the stylesheet to <code>block.json</code>: <code>"style": ["file:./view.css", "peekbox"]</code>. If the editor opens the lightbox on its own page rather than in the canvas iframe, add <code>"peekbox"</code> to <code>"editorStyle"</code> too. A plain script without a build step can list <code>'peekbox'</code> in its dependencies and use <code>window.Peekbox</code>.</p>
+
+			<h3>Keep your styles to your own lightbox</h3>
+			<p>Give your lightbox a class with <code>className</code> and write every override under it, so you never restyle another plugin's lightbox. Your stylesheet usually loads before <code>peekbox.css</code>, so use two classes to win:</p>
+<pre><code>Peekbox.bind(gallery, 'a[data-my-gallery]', { className: 'myLightbox', groupAttr: 'data-my-gallery' });</code></pre>
+<pre><code>.myLightbox .peekbox-caption { color: #fff; }
+.myLightbox.peekbox::before { background: rgb(0 0 0 / 0.8); }</code></pre>
+			<p>A <code>groupAttr</code> of your own keeps other plugins' <code>[data-peekbox]</code> bindings away from your links. Settings that change per gallery (colours, sizes) can be set as CSS variables on <code>viewer.root</code> in the <code>open</code> event.</p>
+
+			<h3>HTML your plugin rendered itself</h3>
+			<p>HTML in <code>data-*</code> attributes is cleaned, so a player or a styled card you render into <code>data-src</code> loses its buttons and inline styles. Don't switch cleaning off: a page author could write a link with the same attribute. Instead, remember the HTML you rendered for each link and let only that exact HTML through:</p>
+<pre><code>const trusted = new WeakMap(); // link → the HTML your code rendered for it
+
+// When you render the link:
+trusted.set(link, html);
+
+Peekbox.bind(gallery, 'a[data-my-gallery]', {
+	groupAttr: 'data-my-gallery',
+	sanitize: (html, { item, field }) =&gt;
+		field === 'html' &amp;&amp; trusted.get(item?.trigger) === html ? html : Peekbox.sanitizeHtml(html),
+});</code></pre>
+			<p>A hand-written link in the same gallery is still cleaned. Inside that HTML, mark sideways-scrolling parts with <code>data-peekbox-no-drag</code>.</p>
+
+			<h3>Away from theme CSS</h3>
+			<p>To keep a theme's rules for buttons, iframes or videos off the lightbox, place it in a shadow root with <code>parent</code>. A shadow root sees no page stylesheets, so add <code>peekbox.css</code> (and your own) inside it:</p>
+<pre><code>const host = document.body.appendChild(document.createElement('div'));
+const root = host.attachShadow({ mode: 'open' });
+for (const href of [peekboxCssUrl, myCssUrl]) {
+	root.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
+}
+const mount = root.appendChild(document.createElement('div'));
+
+Peekbox.bind(gallery, 'a[data-my-gallery]', { parent: mount });</code></pre>
+
 			<h2 id="services">External services</h2>
 			<p>Peekbox contacts no service by itself. It loads one only when a visitor opens an item that points to it:</p>
 			<div class="table-wrap"><table>

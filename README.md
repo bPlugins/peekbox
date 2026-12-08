@@ -97,6 +97,10 @@ wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __F
 
 If two plugins bundle different versions, the newer one stays on `window.Peekbox`; `Peekbox.noConflict()` returns the other. Escape attributes in PHP (`esc_url()`, `esc_attr()`).
 
+When several plugins ship Peekbox, register the handle only if it is free (`if ( ! wp_script_is( 'peekbox', 'registered' ) )`), so one copy serves them all. In blocks built with `@wordpress/scripts`, map the `peekbox` import to the `Peekbox` global with `DependencyExtractionWebpackPlugin` and add `"peekbox"` to `style` in `block.json`.
+
+Give your lightbox its own `className` and `groupAttr`, and write your CSS overrides under that class, so you never restyle or capture another plugin's lightbox. To show HTML your plugin rendered itself (a player, a card) from a `data-*` attribute, pass a `sanitize` function that lets through only the exact HTML you rendered for that link; hand-written links stay cleaned. The [docs](https://bplugins.github.io/peekbox/docs.html#wordpress) have the code for each, and for placing the lightbox in a shadow root.
+
 ### External services
 
 Peekbox contacts a service only when a visitor opens an item that points to it: YouTube (privacy-enhanced mode, `youtube-nocookie.com`), Vimeo (with Do Not Track) or Google Maps. Plugins that can show such items should list them in their readme. See the [docs](https://bplugins.github.io/peekbox/docs.html#services) for terms and privacy links.
