@@ -59,6 +59,7 @@
 			<ol>
 				<li><a href="#security">Security</a></li>
 				<li><a href="#wordpress">WordPress</a></li>
+				<li><a href="#fancybox">Coming from Fancybox</a></li>
 				<li><a href="#services">External services</a></li>
 				<li><a href="#browsers">Browser support</a></li>
 				<li><a href="react.html">React</a></li>
@@ -235,18 +236,18 @@ const viewer = Peekbox.open([{ src: 'a.jpg' }, { src: 'b.jpg' }], { start: 1 });
 
 			<h2 id="wordpress">WordPress</h2>
 			<p>Peekbox has no dependencies, loads nothing from other sites, and ships readable source next to the minified files, as the WordPress.org guidelines ask. To use it in a plugin, copy <code>dist/peekbox.umd.js</code> and <code>dist/peekbox.css</code> into the plugin and register them under the shared handle <code>peekbox</code>, so two plugins don't load two copies:</p>
-<pre><code>wp_register_style( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.css', __FILE__ ), array(), '1.0.0' );
-wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __FILE__ ), array(), '1.0.0', array( 'in_footer' => true ) );</code></pre>
+<pre><code>wp_register_style( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.css', __FILE__ ), array(), '1.1.0' );
+wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __FILE__ ), array(), '1.1.0', array( 'in_footer' => true ) );</code></pre>
 			<p>If two plugins bundle different versions anyway, the newer one stays on <code>window.Peekbox</code>; <code>Peekbox.noConflict()</code> gives back the other.</p>
 			<p>Escape data attributes in PHP (<code>esc_url()</code> for <code>href</code> and <code>data-src</code>, <code>esc_attr()</code> for the rest), and keep the default <code>sanitize: 'markup'</code>. If your plugin lets editors embed any page in an iframe, set <code>frameHosts: '*'</code> only for those galleries.</p>
 
 			<h3>Share one copy</h3>
 			<p>Register the handle only when no other plugin has, so the first plugin's copy serves every lightbox on the page. Register it on <code>init</code>, before your blocks:</p>
 <pre><code>if ( ! wp_script_is( 'peekbox', 'registered' ) ) {
-	wp_register_script( 'peekbox', plugins_url( 'assets/js/peekbox.umd.js', __FILE__ ), array(), '1.0.0', true );
+	wp_register_script( 'peekbox', plugins_url( 'assets/js/peekbox.umd.js', __FILE__ ), array(), '1.1.0', true );
 }
 if ( ! wp_style_is( 'peekbox', 'registered' ) ) {
-	wp_register_style( 'peekbox', plugins_url( 'assets/css/peekbox.css', __FILE__ ), array(), '1.0.0' );
+	wp_register_style( 'peekbox', plugins_url( 'assets/css/peekbox.css', __FILE__ ), array(), '1.1.0' );
 }</code></pre>
 
 			<h3>Blocks built with @wordpress/scripts</h3>
@@ -294,6 +295,77 @@ for (const href of [peekboxCssUrl, myCssUrl]) {
 const mount = root.appendChild(document.createElement('div'));
 
 Peekbox.bind(gallery, 'a[data-my-gallery]', { parent: mount });</code></pre>
+
+			<h2 id="fancybox">Coming from Fancybox</h2>
+			<p>Most of a Fancybox (4, 5 or 6) setup carries over one name at a time. Three things work differently:</p>
+			<ul>
+				<li><strong>Nothing binds itself.</strong> Fancybox 4 bound <code>[data-fancybox]</code> on its own; with Peekbox, call <code>Peekbox.bind()</code>.</li>
+				<li><strong>HTML from markup is cleaned.</strong> A <code>data-html</code> pane with a player, buttons or inline styles loses them. Build those items in JavaScript, or let through only the HTML your code rendered (see <a href="#wordpress">WordPress</a>).</li>
+				<li><strong>Iframes from markup are limited</strong> to the YouTube, Vimeo and Google Maps embed addresses. Add others to <code>frameHosts</code>, for example <code>'www.facebook.com/plugins/video.php'</code> for Facebook videos.</li>
+			</ul>
+
+			<h3>Calls</h3>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Fancybox</th><th>Peekbox</th></tr></thead>
+				<tbody>
+					<tr><td><code>Fancybox.bind(container, selector, options)</code></td><td><code>Peekbox.bind(container, selector, options)</code>, which returns a function that removes the binding</td></tr>
+					<tr><td><code>Fancybox.unbind(container, selector)</code></td><td>Call the function <code>bind()</code> returned</td></tr>
+					<tr><td><code>Fancybox.show(items, options)</code></td><td><code>Peekbox.open(items, options)</code></td></tr>
+					<tr><td><code>Fancybox.fromNodes(links, { startIndex, triggerEl })</code></td><td><code>Peekbox.open(links, { start, trigger })</code></td></tr>
+					<tr><td><code>Fancybox.getInstance()</code></td><td><code>Peekbox.current()</code></td></tr>
+					<tr><td><code>Fancybox.close()</code></td><td><code>viewer.close()</code>, or <code>Peekbox.closeAll()</code></td></tr>
+				</tbody>
+			</table></div>
+
+			<h3>Options</h3>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Fancybox</th><th>Peekbox</th></tr></thead>
+				<tbody>
+					<tr><td><code>parentEl</code></td><td><code>parent</code></td></tr>
+					<tr><td><code>mainClass</code></td><td><code>className</code></td></tr>
+					<tr><td><code>groupAttr</code></td><td><code>groupAttr</code> (default <code>data-peekbox</code>)</td></tr>
+					<tr><td><code>startIndex</code></td><td><code>start</code></td></tr>
+					<tr><td><code>Carousel: { infinite: false }</code></td><td><code>loop: false</code></td></tr>
+					<tr><td><code>Toolbar: { display: { left, middle, right } }</code></td><td><code>toolbar: { start, center, end }</code></td></tr>
+					<tr><td><code>Thumbs: false</code> / <code>{ type: 'classic', showOnStart: true }</code></td><td><code>thumbnails: false</code> / <code>{ style: 'strip', open: true }</code></td></tr>
+					<tr><td><code>contentClick: 'toggleZoom'</code></td><td><code>imageClick: 'zoom'</code></td></tr>
+					<tr><td><code>backdropClick: 'close'</code></td><td><code>backdropClick: 'close'</code></td></tr>
+					<tr><td><code>Hash</code> (on by default with <code>bind</code>)</td><td><code>hash: true</code> (off by default). Addresses look the same, <code>#gallery-2</code>, so shared links keep working.</td></tr>
+					<tr><td><code>Html5video: { autoplay }</code>, <code>Carousel: { Video: { autoplay } }</code></td><td><code>autoplay</code></td></tr>
+				</tbody>
+			</table></div>
+
+			<h3>Toolbar buttons</h3>
+			<p><code>infobar</code> → <code>counter</code>; <code>iterateZoom</code>, <code>toggleFull</code>, <code>toggleZoom</code> → <code>zoom</code>; <code>rotateCCW</code> / <code>rotateCW</code> → <code>rotateLeft</code> / <code>rotateRight</code>; <code>flipX</code> / <code>flipY</code> → <code>flipH</code> / <code>flipV</code>; <code>autoplay</code> → <code>slideshow</code>; <code>thumbs</code> → <code>thumbnails</code>. <code>zoomIn</code>, <code>zoomOut</code>, <code>reset</code>, <code>fullscreen</code>, <code>download</code> and <code>close</code> keep their names. Zoom and rotate buttons hide for items that aren't images.</p>
+
+			<h3>Link attributes</h3>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Fancybox</th><th>Peekbox</th></tr></thead>
+				<tbody>
+					<tr><td><code>data-fancybox="gallery"</code></td><td><code>data-peekbox="gallery"</code></td></tr>
+					<tr><td><code>data-type="html5video"</code></td><td><code>data-type="video"</code>, or nothing for <code>.mp4</code>, <code>.webm</code> and other video files. YouTube and Vimeo links need no type.</td></tr>
+					<tr><td><code>data-thumb-src</code>, <code>data-thumb</code></td><td><code>data-thumb</code></td></tr>
+					<tr><td><code>data-html="…"</code></td><td><code>data-type="html" data-src="…"</code> (cleaned, see above)</td></tr>
+					<tr><td><code>data-fancybox-no-drag</code>, <code>data-clickable</code></td><td><code>data-peekbox-no-drag</code></td></tr>
+					<tr><td><code>data-src</code>, <code>data-caption</code>, <code>data-srcset</code>, <code>data-sizes</code>, <code>data-width</code>, <code>data-height</code></td><td>Same names</td></tr>
+				</tbody>
+			</table></div>
+
+			<h3>Events</h3>
+			<p>Listeners get the viewer first, then the item. An item has <code>el</code> (its whole slide), <code>media</code> (the image, video or frame box), <code>type</code>, <code>src</code>, <code>trigger</code> and <code>index</code>.</p>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Fancybox</th><th>Peekbox</th></tr></thead>
+				<tbody>
+					<tr><td><code>initLayout</code>, <code>ready</code></td><td><code>open (viewer)</code></td></tr>
+					<tr><td><code>reveal</code>, <code>done</code>, <code>loaded</code>, <code>Carousel.contentReady</code></td><td><code>load (viewer, item)</code>; also for items loaded ahead, so compare with <code>viewer.current</code></td></tr>
+					<tr><td><code>Carousel.change</code>, <code>Carousel.selectSlide</code>, <code>Carousel.unselectSlide</code></td><td><code>change (viewer, item, previous)</code></td></tr>
+					<tr><td><code>close</code>, <code>destroy</code></td><td><code>close (viewer)</code>, <code>destroy (viewer)</code></td></tr>
+				</tbody>
+			</table></div>
+			<p>Inside listeners: <code>fancybox.container</code> → <code>viewer.root</code>, <code>getSlide()</code> → <code>viewer.current</code>, <code>getSlides()</code> → <code>viewer.items</code>, <code>isCurrentSlide(slide)</code> → <code>viewer.current === item</code>, <code>slide.contentEl</code> → <code>item.media</code>, <code>carousel.next()</code> → <code>viewer.next()</code>.</p>
+
+			<h3>CSS</h3>
+			<p><code>.fancybox__container</code> → <code>.peekbox</code> (the <code>&lt;dialog&gt;</code>), its backdrop → <code>.peekbox::before</code>, <code>.fancybox__caption</code> → <code>.peekbox-caption</code>, the toolbar → <code>.peekbox-bar</code> with <code>.peekbox-button</code>s, the side arrows → <code>.peekbox-arrow</code>, <code>.fancybox__content</code> → <code>.peekbox-media</code>, the thumbnail strip → <code>.peekbox-thumbs</code> with <code>.peekbox-thumb</code>s. <code>--fancybox-bg</code> → <code>--peekbox-backdrop</code>; button sizes → <code>--peekbox-button-size</code> and <code>--peekbox-icon-size</code>. See <a href="#css">CSS variables</a>.</p>
 
 			<h2 id="services">External services</h2>
 			<p>Peekbox contacts no service by itself. It loads one only when a visitor opens an item that points to it:</p>
