@@ -194,7 +194,8 @@
 .peekbox-bar {
 	grid-row: 1;
 	display: flex;
-	align-items: center;
+	/* Groups sit at the top, so a group that wraps grows downwards only. */
+	align-items: flex-start;
 	gap: 8px;
 	min-height: calc(var(--peekbox-button-size) + 12px);
 	padding: 6px 8px;
@@ -209,18 +210,27 @@
 	align-items: center;
 	gap: 2px;
 	min-width: 0;
+	min-height: var(--peekbox-button-size);
 }
 
+/* The counter never gets squeezed under the buttons. */
 .peekbox-bar__start {
 	flex: 1 1 0;
+	min-width: max-content;
 }
 
 .peekbox-bar__center {
 	flex: 0 0 auto;
 }
 
+/*
+ * Buttons that don't fit on a narrow screen go on a second row instead of
+ * running off the screen. wrap-reverse puts that extra row on top, so the
+ * last buttons (close) stay in the top corner.
+ */
 .peekbox-bar__end {
-	flex: 1 0 auto;
+	flex: 1 1 auto;
+	flex-wrap: wrap-reverse;
 	justify-content: flex-end;
 }
 
