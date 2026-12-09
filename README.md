@@ -91,8 +91,8 @@ Peekbox treats page markup as untrusted and JavaScript as trusted. HTML from `da
 Peekbox loads nothing from other sites and ships readable source next to the minified files. Copy `dist/peekbox.umd.js` and `dist/peekbox.css` into your plugin and register them under the shared handle `peekbox`:
 
 ```php
-wp_register_style( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.css', __FILE__ ), array(), '1.1.0' );
-wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __FILE__ ), array(), '1.1.0', array( 'in_footer' => true ) );
+wp_register_style( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.css', __FILE__ ), array(), '1.1.1' );
+wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __FILE__ ), array(), '1.1.1', array( 'in_footer' => true ) );
 ```
 
 If two plugins bundle different versions, the newer one stays on `window.Peekbox`; `Peekbox.noConflict()` returns the other. Escape attributes in PHP (`esc_url()`, `esc_attr()`).

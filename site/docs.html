@@ -236,18 +236,18 @@ const viewer = Peekbox.open([{ src: 'a.jpg' }, { src: 'b.jpg' }], { start: 1 });
 
 			<h2 id="wordpress">WordPress</h2>
 			<p>Peekbox has no dependencies, loads nothing from other sites, and ships readable source next to the minified files, as the WordPress.org guidelines ask. To use it in a plugin, copy <code>dist/peekbox.umd.js</code> and <code>dist/peekbox.css</code> into the plugin and register them under the shared handle <code>peekbox</code>, so two plugins don't load two copies:</p>
-<pre><code>wp_register_style( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.css', __FILE__ ), array(), '1.1.0' );
-wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __FILE__ ), array(), '1.1.0', array( 'in_footer' => true ) );</code></pre>
+<pre><code>wp_register_style( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.css', __FILE__ ), array(), '1.1.1' );
+wp_register_script( 'peekbox', plugins_url( 'vendor/peekbox/peekbox.umd.js', __FILE__ ), array(), '1.1.1', array( 'in_footer' => true ) );</code></pre>
 			<p>If two plugins bundle different versions anyway, the newer one stays on <code>window.Peekbox</code>; <code>Peekbox.noConflict()</code> gives back the other.</p>
 			<p>Escape data attributes in PHP (<code>esc_url()</code> for <code>href</code> and <code>data-src</code>, <code>esc_attr()</code> for the rest), and keep the default <code>sanitize: 'markup'</code>. If your plugin lets editors embed any page in an iframe, set <code>frameHosts: '*'</code> only for those galleries.</p>
 
 			<h3>Share one copy</h3>
 			<p>Register the handle only when no other plugin has, so the first plugin's copy serves every lightbox on the page. Register it on <code>init</code>, before your blocks:</p>
 <pre><code>if ( ! wp_script_is( 'peekbox', 'registered' ) ) {
-	wp_register_script( 'peekbox', plugins_url( 'assets/js/peekbox.umd.js', __FILE__ ), array(), '1.1.0', true );
+	wp_register_script( 'peekbox', plugins_url( 'assets/js/peekbox.umd.js', __FILE__ ), array(), '1.1.1', true );
 }
 if ( ! wp_style_is( 'peekbox', 'registered' ) ) {
-	wp_register_style( 'peekbox', plugins_url( 'assets/css/peekbox.css', __FILE__ ), array(), '1.1.0' );
+	wp_register_style( 'peekbox', plugins_url( 'assets/css/peekbox.css', __FILE__ ), array(), '1.1.1' );
 }</code></pre>
 
 			<h3>Blocks built with @wordpress/scripts</h3>

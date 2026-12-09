@@ -26,7 +26,7 @@ import { normalizeItems } from './items.js';
 import { activateContent, buildContent, deactivateContent, restoreContent, typeIcon } from './content.js';
 
 /* global __PEEKBOX_VERSION__ */
-export const VERSION = typeof __PEEKBOX_VERSION__ !== 'undefined' ? __PEEKBOX_VERSION__ : '1.1.0';
+export const VERSION = typeof __PEEKBOX_VERSION__ !== 'undefined' ? __PEEKBOX_VERSION__ : '1.1.1';
 
 export const DEFAULTS = {
 	/** Attribute whose value groups links into one gallery (used by bind()). */

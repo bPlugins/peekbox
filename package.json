@@ -1,6 +1,6 @@
 {
   "name": "peekbox",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A dependency-free lightbox and slider for images, video, YouTube, Vimeo, iframes, PDFs and HTML.",
   "type": "module",
   "main": "./dist/peekbox.umd.cjs",
