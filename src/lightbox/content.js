@@ -21,6 +21,14 @@ function setSize(el, item) {
 	if (hgt > 0) el.style.height = `${hgt}px`;
 }
 
+/**
+ * `allowfullscreen` only when `allow` doesn't already grant full screen: with
+ * both, Chrome warns that `allow` takes precedence.
+ */
+function fullscreenAttr(allow) {
+	return /(^|[\s;])fullscreen\b/.test(String(allow || '')) ? {} : { allowfullscreen: true };
+}
+
 /** A srcset whose every address is safe, or ''. */
 function safeSrcset(value) {
 	if (typeof value !== 'string' || !value.trim()) return '';
@@ -99,7 +107,7 @@ const builders = {
 			class: 'peekbox-frame',
 			title: item.alt || viewer.label('video'),
 			allow: viewer.options.iframe.allow,
-			allowfullscreen: true,
+			...fullscreenAttr(viewer.options.iframe.allow),
 			referrerpolicy: viewer.options.iframe.referrerpolicy,
 		});
 		// The address is set when the item is shown, so nothing loads (or plays) early.
@@ -127,7 +135,7 @@ const builders = {
 			class: 'peekbox-frame',
 			title: item.alt || viewer.label('page'),
 			allow: viewer.options.iframe.allow,
-			allowfullscreen: true,
+			...fullscreenAttr(viewer.options.iframe.allow),
 			referrerpolicy: viewer.options.iframe.referrerpolicy,
 		});
 		frame.dataset.src = item.src;
